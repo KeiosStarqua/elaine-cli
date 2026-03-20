@@ -9,6 +9,7 @@ mod reference_store;
 mod bibtex;
 mod utils;
 mod search;
+mod templates;
 
 #[derive(Parser)]
 #[command(
@@ -25,7 +26,14 @@ struct Cli {
 #[derive(Subcommand)]
 enum Commands {
     /// Initialize a new Elaine registry (.elaine/)
-    Init,
+    Init {
+        /// Project name (omit for --bare)
+        name: Option<String>,
+
+        /// Only initialize .elaine (no project scaffold)
+        #[arg(long)]
+        bare: bool,
+    },
 
     /// Add references (BibTeX / manual / interactive)
     Add {
@@ -128,7 +136,9 @@ fn main() {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Init => commands::init::run_init(),
+        Commands::Init { name, bare } =>
+            commands::init::run_init(name, bare),
+            
         Commands::Add { interactive, args } => commands::add::run_add(interactive, args),
         
         Commands::Attach { reference, path } =>
